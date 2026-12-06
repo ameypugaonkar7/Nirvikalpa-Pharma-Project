@@ -44,7 +44,7 @@ function driveLinks(value) {
     const image = new URL('/thumbnail', url.origin);
     image.searchParams.set('id', id);
     image.searchParams.set('sz', 'w1200');
-    const viewer = new URL('/file/d/${id}/view', url.origin);
+    const viewer = new URL(`/file/d/${id}/view`, url.origin);
     if (key) {
       image.searchParams.set('resourcekey', key);
       viewer.searchParams.set('resourcekey', key);

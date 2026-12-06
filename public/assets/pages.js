@@ -50,12 +50,21 @@ export function heading(page, copy, intro = copy(`${page}.intro`)) {
 function hero(page, copy) {
   const home = page === 'home';
   const about = page === 'about';
+  const showImage = !['home', 'about', 'manufacturing', 'research', 'quality'].includes(page);
+  const image = page === 'quality' ? 'quality.png' : `${page}.jpg`;
+  const heroClass = home
+    ? 'home'
+    : about
+      ? 'about-hero'
+      : ['manufacturing', 'research', 'quality'].includes(page)
+        ? page
+        : '';
 
   const intro = about
     ? copy('about.overview').trim() || copy('home.intro')
     : undefined;
 
-  return `<section class="wrap hero ${home ? 'home' : about ? 'about-hero' : ''}">
+  return `<section class="wrap hero ${heroClass}">
 <div>
 ${heading(page, copy, intro)}
 
@@ -69,10 +78,10 @@ ${button('Contact our team', '/contact/')}
 </div>` : ''}
 </div>
 
-<figure>
-<img src="/assets/artwork/${esc(page)}.${home ? 'png' : 'jpg'}"
-width="578" height="${home ? 471 : 334}" alt="">
-</figure>
+${showImage ? `<figure>
+<img src="/assets/artwork/${esc(image)}"
+width="${image === 'quality.png' ? 1408 : 578}" height="${image === 'quality.png' ? 768 : 334}" alt="">
+</figure>` : ''}
 </section>`;
 }
 
@@ -239,9 +248,27 @@ ${productDetailGrid(p)}
 }
 
 export function renderProductDialogDetails(p) {
+  const coaPreview = productCoaPreview(p);
+
   return `<p class="eyebrow">${esc(p.category) || 'Product details'}</p>
 <h2 id="product-dialog-title">${esc(p.name)}</h2>
-${productDetailGrid(p, 'h3')}`;
+${productDetailGrid(p, 'h3')}
+${coaPreview}`;
+}
+
+function productCoaPreview(p) {
+  const coa = driveCoa(p);
+  if (!coa) return '';
+
+  const preview = coa.replace(/\/view(?=\?|$)/, '/preview');
+
+  return `<section class="panel product-coa-preview-panel">
+<h3>Certificate of Analysis preview</h3>
+<iframe class="product-coa-preview"
+src="${esc(preview)}"
+title="${esc(p.name)} Certificate of Analysis preview"
+loading="lazy"></iframe>
+</section>`;
 }
 
 function productDetailGrid(p, headingTag = 'h2') {
@@ -278,12 +305,12 @@ ${specs
       ? `<dl class="specs">${specs}</dl>`
       : '<p>No specifications are published for this ingredient yet.</p>'}
 
-<${headingTag} class="product-coa-title">
+${coa ? '' : `<${headingTag} class="product-coa-title">
 Certificate of Analysis (COA)
-</${headingTag}>
+</${headingTag}>`}
 
 ${coa
-      ? `<p>${pdfLink}</p>`
+      ? ''
       : '<p data-coa-request>Request a COA using the enquiry link below.</p>'}
 
 <p data-coa-pdf hidden>${pdfLink}</p>
@@ -311,68 +338,168 @@ function titledItems(lines) {
     .filter(([title]) => title);
 }
 
-const strengthIcons = new Map([
-  [
-    'chemistry',
-    '<path d="M9 3h6m-5 0v7l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3M8 15h8"/>'
-  ],
-  [
-    'manufacturing',
-    '<path d="M3 21V9l6 3V8l6 4V4h6v17H3Zm4-4h2m3 0h2m3 0h1"/>'
-  ],
-  [
-    'quality',
-    '<path d="m12 3 7 3v5c0 4-3 7-7 10-4-3-7-6-7-10V6l7-3Zm-3 9 2 2 4-4"/>'
-  ]
-]);
+const aboutLines = value =>
+  (value || '').split('\n').map(line => line.trim()).filter(Boolean);
 
-function strengthItem(title) {
-  const key = title.toLowerCase();
-  const icon = strengthIcons.get(key);
+const iconFallback = '<path d="m12 4 8 8-8 8-8-8 8-8Z"/>';
 
-  return `<li>
-<svg class="strength-icon"
-data-icon="${icon ? key : 'strength'}"
-viewBox="0 0 24 24"
-aria-hidden="true"
-focusable="false">
-${icon || '<path d="m12 4 8 8-8 8-8-8 8-8Z"/>'}
-</svg>
-<span>${esc(title)}</span>
-</li>`;
-}
+const aboutSvg = path =>
+  `<svg class="ab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${path}</svg>`;
 
-function renderAbout(copy, strengths) {
-  const story = copy('about.intro').trim();
-  const purpose = copy('about.note').trim();
-  const overview = copy('about.overview').trim() || copy('home.intro');
+const strengthIcons = [
+  [/purity|chem|quality|research/i,
+    '<path d="M9 3h6m-5 0v7l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3M8 15h8"/>'],
+  [/deliver|packag|logistic|manufactur/i,
+    '<path d="m3 7 9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10"/>'],
+  [/environment|eco|sustain|green/i,
+    '<path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19l8-8"/>'],
+  [/regulat|document|complian|support/i,
+    '<path d="M7 3h7l5 5v13H7V3Zm7 0v5h5M10 13h6m-6 4h6"/>']
+];
 
-  return `<section class="wrap about-layout">
-<div class="about-main">
-${heading('about', copy, overview)}
-${story || purpose
-      ? `<section class="about-story">
-<h2>Our story</h2>
-${story ? `<p>${story}</p>` : ''}
-${purpose ? `<p>${purpose}</p>` : ''}
-</section>`
-      : ''}
+const strengthText = [
+  [/purity/i, 'Exceptionally pure, safe ingredients made under stringent quality controls.'],
+  [/deliver|packag/i, 'Dependable delivery schedules and packaging options to fit your needs.'],
+  [/environment|eco|sustain/i, 'Eco-friendly practices and responsible sourcing in how we work.'],
+  [/regulat|document/i, 'Regulatory and documentation support for your formulations.']
+];
+
+const industryIcons = [
+  [/skin|personal/i,
+    '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/>'],
+  [/natural|organic/i,
+    '<path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19l8-8"/>'],
+  [/hair|salon/i,
+    '<path d="m12 3 2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3Z"/>']
+];
+
+const industryText = [
+  [/skin|personal/i, 'Ingredients for skincare and personal care formulations.'],
+  [/hair|salon/i, 'Materials for haircare and salon product formulations.'],
+  [/natural|organic/i, 'High-purity materials for natural and organic cosmetics.']
+];
+
+const aboutPick = (title, list, index = 1) =>
+  list.find(([pattern]) => pattern.test(title))?.[index] || '';
+
+const aboutIcon = (title, icons) => aboutSvg(aboutPick(title, icons) || iconFallback);
+
+function aboutSection(id, title, intro, body, modifier = '') {
+  return `<section class="ab-split${modifier}" aria-labelledby="${id}">
+<div class="ab-split-head">
+<h2 id="${id}">${title}</h2>
+${intro ? `<p>${intro}</p>` : ''}
 </div>
-
-<div class="about-side">
-<figure class="about-figure">
-<img src="/assets/artwork/about.jpg" width="578" height="334" alt="">
-</figure>
-${strengths.length
-      ? `<section class="about-strengths">
-<h2>${copy('about.sectionTitle').trim() || 'Our strengths'}</h2>
-<ul role="list">
-${strengths.map(([title]) => strengthItem(title)).join('')}
-</ul>
-</section>`
-      : ''}
+<div class="ab-split-body">
+${body}
 </div>
 </section>`;
+}
+
+function renderAbout(copy, strengths, raw) {
+  const about = copy('about.intro').trim();
+  const aboutDetails = copy('about.note').trim();
+  const overview = copy('about.overview').trim() || copy('home.intro');
+
+  const story = raw['about.story']?.trim() ||
+    'Founded in early 2023 by two brothers with complementary experience in organic chemistry, research and development, quality and regulatory affairs of over 25 years. Our aim is to bridge the gap between promising chemistry and commercially viable manufacturing.';
+
+  const vision = raw['about.vision']?.trim() ||
+    'To be a global leader in purest form of cosmetic raw materials, recognized for innovation, consistency, and sustainability.';
+
+  const missionLines = aboutLines(raw['about.mission']);
+  const mission = missionLines.length ? missionLines : [
+    'To deliver high-purity, safe, and effective cosmetic ingredients',
+    'To support clients with custom solutions and technical expertise',
+    'To continually enhance process efficiency and regulatory compliance',
+    'To promote eco-friendly practices and responsible sourcing'
+  ];
+
+  const industryLines = aboutLines(raw['about.industries']);
+  const industries = titledItems(industryLines.length ? industryLines : [
+    'Skincare and Personal Care',
+    'Haircare and Salon Products',
+    'Natural and Organic Cosmetics'
+  ]);
+
+  const aboutBody = `${about ? `<p class="ab-lead">${about}</p>` : ''}
+${aboutDetails ? `<p>${aboutDetails}</p>` : ''}
+${story ? `<div class="ab-story">
+<h3>${copy('about.storyTitle').trim() || 'Our story'}</h3>
+<p>${esc(story)}</p>
+</div>` : ''}`;
+
+  const visionBody = `<svg class="ab-hex" viewBox="0 0 260 260" aria-hidden="true" focusable="false">
+<path d="M155 0l45 26v52l-45 26-45-26V26z"/>
+<path d="M110 78l45 26v52l-45 26-45-26v-52z"/>
+<path d="M155 156l45 26v52l-45 26-45-26v-52z"/>
+</svg>
+<p class="ab-vision-text">${esc(vision)}</p>`;
+
+  const missionBody = `<ol class="ab-steps" role="list">
+${mission.map((item, i) => `<li>
+<span class="ab-num" aria-hidden="true">${number(i)}</span>
+<p>${esc(item)}</p>
+</li>`).join('')}
+</ol>`;
+
+  const strengthsBody = `<ul class="ab-why" role="list">
+${strengths.map(([title, body]) => `<li>
+${aboutIcon(title, strengthIcons)}
+<h3>${esc(title)}</h3>
+<p>${esc(body || aboutPick(title, strengthText))}</p>
+</li>`).join('')}
+</ul>`;
+
+  const industriesBody = `<ul class="ab-industries" role="list">
+${industries.map(([title, body]) => `<li>
+${aboutIcon(title, industryIcons)}
+<div>
+<h3>${esc(title)}</h3>
+<p>${esc(body || aboutPick(title, industryText))}</p>
+</div>
+</li>`).join('')}
+</ul>`;
+
+  return `<div class="wrap ab-page">
+
+<section class="ab-hero">
+<div class="ab-hero-copy">
+${heading('about', copy, overview)}
+</div>
+</section>
+
+${about || aboutDetails || story
+    ? aboutSection('ab-about-title', copy('about.aboutTitle').trim() || 'About us',
+        'Nirvikalpa Pharmachem Pvt. Ltd.', aboutBody)
+    : ''}
+
+${aboutSection('ab-vision-title', copy('about.visionTitle').trim() || 'Our vision',
+    'Where we are headed.', visionBody, ' ab-dark')}
+
+${aboutSection('ab-mission-title', copy('about.missionTitle').trim() || 'Our mission',
+    copy('about.missionIntro').trim() || 'The commitments that guide how we work with every client.',
+    missionBody)}
+
+${strengths.length
+    ? aboutSection('ab-why-title', copy('about.sectionTitle').trim() || 'Why choose us',
+        copy('about.sectionIntro').trim() || 'What brands can count on when they work with us.',
+        strengthsBody, ' ab-dark')
+    : ''}
+
+${aboutSection('ab-industries-title', copy('about.industriesTitle').trim() || 'Industries we serve',
+    copy('about.industriesIntro').trim() || 'Our ingredients are the foundation for formulations across beauty and personal care.',
+    industriesBody)}
+
+<section class="ab-cta">
+<div>
+<h2>Looking for the right ingredient?</h2>
+<p>Tell us about your formulation and our team will get back to you.</p>
+</div>
+${button('Send an enquiry', enquiryPath, 'light')}
+</section>
+
+</div>`;
 }
 
 export function renderPage(page, copy, raw, products, available) {
@@ -387,7 +514,7 @@ export function renderPage(page, copy, raw, products, available) {
 
     return `${hero(page, copy)}
 
-<section class="wrap section">
+${featured.length ? `<section class="wrap section">
 <p class="eyebrow">The product edit</p>
 
 <div class="section-heading">
@@ -395,11 +522,9 @@ export function renderPage(page, copy, raw, products, available) {
 <a href="/products/">View all products</a>
 </div>
 
-${featured.length
-        ? `<div class="catalogue">${featured.map(productCard).join('')}</div>`
-        : `<p class="muted">${status}</p>`}
+<div class="catalogue">${featured.map(productCard).join('')}</div>
 
-</section>`;
+</section>` : ''}`;
   }
 
   if (page === 'products') {
@@ -436,7 +561,7 @@ ${callout(copy, 'products', 'Request product documents')}
     .filter(Boolean);
 
   if (page === 'about') {
-    return renderAbout(copy, titledItems(items));
+    return renderAbout(copy, titledItems(items), raw);
   }
 
   if (page === 'quality') {
@@ -478,20 +603,12 @@ ${connector}
       }).join('')}
 </ol>
 
-${raw['quality.certTitle']
-        ? `<aside class="panel quality-certification">
-<p class="eyebrow">Certification</p>
-<h3>${copy('quality.certTitle')}</h3>
-<p>${copy('quality.certBody')}</p>
-</aside>`
-        : ''}
-
 </section>`;
   }
 
   return `${hero(page, copy)}
 
-<section class="wrap section${page === 'research' ? ' research-focus' : ''}">
+<section class="wrap section${page === 'research' ? ' research-focus' : page === 'manufacturing' ? ' manufacturing-focus' : ''}">
 <h2>${copy(`${page}.sectionTitle`)}</h2>
 
 <ol class="numbered">

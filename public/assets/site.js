@@ -45,7 +45,7 @@ const page = document.body.dataset.page;
 const main = document.querySelector('#main');
 const footer = document.querySelector('#site-footer');
 document.querySelector('#site-header').innerHTML = `<div class="wrap header">
-<a href="/" class="logo"><img src="/assets/artwork/logo.png" width="410" height="146" alt="Nirvikalpa Pharmachem Pvt. Ltd. Home"></a>
+<a href="/" class="logo"><img src="/assets/artwork/transparentLogo.png" width="410" height="146" alt="Nirvikalpa Pharmachem Pvt. Ltd. Home"></a>
 <button class="btn secondary menu" type="button" aria-controls="primary-nav" aria-expanded="false">Menu</button>
 <nav class="nav" id="primary-nav" aria-label="Main navigation">
   ${routes.map(([id, path, label]) => `<a href="${path}"${id === page ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('')}

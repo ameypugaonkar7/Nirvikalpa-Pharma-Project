@@ -3,6 +3,39 @@ import { renderFooter } from './footer.js';
 import { enquiryPath, esc, renderPage, renderProductDetail } from './pages.js';
 import { bindProductDialog, bindProductImageFallback, productDialog, revealProductCoa } from './product-dialog.js';
 
+const loader = document.createElement('div');
+loader.id = 'loader';
+loader.setAttribute('role', 'status');
+loader.setAttribute('aria-label', 'Loading');
+loader.innerHTML = `
+  <img class="loader-logo" src="/assets/artwork/logo.png" width="410" height="146" alt="">
+  <svg class="loader-mol" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+    <path d="M60 26L89.4 43L89.4 77L60 94L30.6 77L30.6 43Z" fill="#e8f2fb"/>
+    <path class="lm-draw" pathLength="100" d="M60 26L89.4 43L89.4 77L60 94L30.6 77L30.6 43Z" fill="none" stroke="#075888" stroke-width="2.5" stroke-linejoin="round"/>
+    <path class="lm-draw" pathLength="100" d="M89.4 43L108 32" fill="none" stroke="#075888" stroke-width="2.5" stroke-linecap="round"/>
+    <circle class="lm-atom" cx="60" cy="26" r="5" fill="#123456" style="animation-delay:.1s"/>
+    <circle class="lm-atom" cx="89.4" cy="43" r="5" fill="#075888" style="animation-delay:.25s"/>
+    <circle class="lm-atom" cx="89.4" cy="77" r="5" fill="#123456" style="animation-delay:.4s"/>
+    <circle class="lm-atom" cx="60" cy="94" r="5" fill="#075888" style="animation-delay:.55s"/>
+    <circle class="lm-atom" cx="30.6" cy="77" r="5" fill="#123456" style="animation-delay:.7s"/>
+    <circle class="lm-atom" cx="30.6" cy="43" r="5" fill="#075888" style="animation-delay:.85s"/>
+    <circle class="lm-atom" cx="108" cy="32" r="4" fill="#277bbb" style="animation-delay:1s"/>
+    <circle r="3.5" fill="#277bbb">
+      <animateMotion dur="2.4s" repeatCount="indefinite" path="M60 26L89.4 43L89.4 77L60 94L30.6 77L30.6 43Z"/>
+    </circle>
+  </svg>`;
+document.body.prepend(loader);
+const loaderStart = performance.now();
+
+function finishLoading() {
+  const wait = Math.max(0, 700 - (performance.now() - loaderStart));
+  setTimeout(() => {
+    document.body.classList.add('ready');
+    loader.classList.add('done');
+    setTimeout(() => loader.remove(), 500);
+  }, wait);
+}
+
 const routes = [
   ['home', '/', 'Home'], ['about', '/about/', 'About Us'], ['products', '/products/', 'Products'],
   ['manufacturing', '/manufacturing/', 'Manufacturing'], ['research', '/research/', 'R&D'],
@@ -19,6 +52,10 @@ document.querySelector('#site-header').innerHTML = `<div class="wrap header">
   <a href="${enquiryPath}" class="btn primary"${page === 'enquiry' ? ' aria-current="page"' : ''}>Send enquiry</a>
 </nav></div>`;
 footer.innerHTML = renderFooter(routes, page);
+const siteHeader = document.querySelector('#site-header');
+const updateHeaderSize = () => siteHeader.classList.toggle('is-scrolled', window.scrollY > 24);
+window.addEventListener('scroll', updateHeaderSize, { passive: true });
+updateHeaderSize();
 const menu = document.querySelector('.menu');
 menu.addEventListener('click', () => {
   const open = document.querySelector('#primary-nav').classList.toggle('open');
@@ -78,4 +115,4 @@ async function start() {
   }
 }
 
-start();
+start().finally(finishLoading);

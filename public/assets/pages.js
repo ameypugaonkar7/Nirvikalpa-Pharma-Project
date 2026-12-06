@@ -70,7 +70,7 @@ ${button('Contact our team', '/contact/')}
 </div>
 
 <figure>
-<img src="/assets/artwork/${esc(page)}.jpg"
+<img src="/assets/artwork/${esc(page)}.${home ? 'png' : 'jpg'}"
 width="578" height="${home ? 471 : 334}" alt="">
 </figure>
 </section>`;
@@ -345,32 +345,34 @@ ${icon || '<path d="m12 4 8 8-8 8-8-8 8-8Z"/>'}
 function renderAbout(copy, strengths) {
   const story = copy('about.intro').trim();
   const purpose = copy('about.note').trim();
+  const overview = copy('about.overview').trim() || copy('home.intro');
 
-  return `${hero('about', copy)}
-${story || purpose || strengths.length
-      ? `<div class="wrap about-content">
-<div class="about-summary">
-
+  return `<section class="wrap about-layout">
+<div class="about-main">
+${heading('about', copy, overview)}
 ${story || purpose
-        ? `<section class="about-story">
+      ? `<section class="about-story">
 <h2>Our story</h2>
 ${story ? `<p>${story}</p>` : ''}
 ${purpose ? `<p>${purpose}</p>` : ''}
 </section>`
-        : ''}
+      : ''}
+</div>
 
+<div class="about-side">
+<figure class="about-figure">
+<img src="/assets/artwork/about.jpg" width="578" height="334" alt="">
+</figure>
 ${strengths.length
-        ? `<section class="about-strengths">
+      ? `<section class="about-strengths">
 <h2>${copy('about.sectionTitle').trim() || 'Our strengths'}</h2>
 <ul role="list">
 ${strengths.map(([title]) => strengthItem(title)).join('')}
 </ul>
 </section>`
-        : ''}
-
+      : ''}
 </div>
-</div>`
-      : ''}`;
+</section>`;
 }
 
 export function renderPage(page, copy, raw, products, available) {

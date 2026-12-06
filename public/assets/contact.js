@@ -225,50 +225,85 @@ export function renderEnquiry(copy, products, enabled, selected) {
 
 export function bindEnquiry(enabled) {
   const form = document.querySelector('#enquiry-form');
-
   if (!form) return;
 
+  const panel = document.querySelector('#enquiry');
   const fields = form.querySelector('fieldset');
   const status = document.querySelector('#enquiry-status');
+  const submit = form.querySelector('button[type="submit"]');
+  const submitLabel = submit.textContent.trim();
   const codeSelect = form.querySelector('[name="countryCode"]');
   const codeValue = form.querySelector('.phone-code-value');
+
+  const say = (text, kind = '') => {
+    status.textContent = text;
+    status.className = kind ? `status ${kind}` : 'status';
+  };
 
   const showCode = () => {
     codeValue.textContent = codeSelect.value || 'Other';
   };
-
   codeSelect.addEventListener('change', showCode);
   showCode();
+
+  if (!enabled) {
+    say('Enquiries are temporarily unavailable. Please contact our team directly.', 'error');
+  }
+
+  const showThanks = (name, email, reference, confirmationSent) => {
+    panel.querySelector('.enquiry-success')?.remove();
+
+    const box = document.createElement('div');
+    box.className = 'enquiry-success';
+    box.innerHTML = `
+      <svg class="enquiry-success-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-7"/>
+      </svg>
+      <h2 tabindex="-1">Thank you, ${esc(name)}</h2>
+      <p>We have received your enquiry and our team will get back to you shortly.</p>
+      <p class="enquiry-reference">Reference <code>${esc(reference)}</code></p>
+      <p class="muted">${
+        confirmationSent
+          ? `A confirmation email has been sent to ${esc(email)}. If you can't find it, check your spam folder.`
+          : 'Your enquiry is saved. We could not confirm that a confirmation email was sent, but our team will contact you.'
+      }</p>
+      <div class="actions">
+        <a class="btn primary" href="/products/">Explore our products</a>
+        <button type="button" class="btn secondary" data-again>Send another enquiry</button>
+      </div>`;
+
+    panel.append(box);
+    panel.classList.add('sent');
+    box.querySelector('h2').focus();
+
+    box.querySelector('[data-again]').addEventListener('click', () => {
+      box.remove();
+      panel.classList.remove('sent');
+      say('');
+      form.querySelector('[name="name"]').focus();
+    });
+  };
 
   let lastPayload = null;
   let requestId = null;
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
-
     if (!enabled || fields.disabled) return;
 
-    const { countryCode, ...payload } =
-      Object.fromEntries(new FormData(form));
+    const { countryCode, ...payload } = Object.fromEntries(new FormData(form));
 
     if (!payload.name.trim() || !payload.message.trim()) {
-      status.textContent =
-        'Enter your name and a message before sending.';
+      say('Enter your name and a message before sending.', 'error');
       return;
     }
 
     const phone = payload.phone.trim();
-
     if (phone && !countryCode && !phone.startsWith('+')) {
-      status.textContent =
-        'Enter your full phone number starting with + and the country code, or select a country code.';
+      say('Enter your full phone number starting with + and the country code, or select a country code.', 'error');
       return;
     }
-
-    payload.phone =
-      phone && !phone.startsWith('+')
-        ? `${countryCode} ${phone}`
-        : phone;
+    payload.phone = phone && !phone.startsWith('+') ? `${countryCode} ${phone}` : phone;
 
     if (JSON.stringify(payload) !== lastPayload) {
       requestId = crypto.randomUUID();
@@ -276,54 +311,47 @@ export function bindEnquiry(enabled) {
     }
 
     fields.disabled = true;
-    status.textContent = 'Sending your enquiry';
+    submit.textContent = 'Sending…';
+    say('Sending your enquiry…', 'sending');
 
     try {
       const response = await fetch('/api/enquiry', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          ...payload,
-          requestId
-        }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...payload, requestId }),
         signal: AbortSignal.timeout(11000)
       });
 
       const result = await response.json();
 
-      if (
-        !response.ok ||
-        result.ok !== true ||
-        result.reference !== requestId
-      ) {
-        status.textContent =
+      if (!response.ok || result.ok !== true || result.reference !== requestId) {
+        say(
           result.message ||
-          'We couldn\'t confirm your enquiry. Retry without changing the form, or contact us directly.';
+            "We couldn't confirm your enquiry. Your details are still in the form, so you can try again or contact us directly.",
+          'error'
+        );
         return;
       }
 
+      const name = payload.name.trim();
+      const email = payload.email.trim();
+
       form.reset();
       showCode();
-
       lastPayload = null;
       requestId = null;
+      say('');
 
-      status.textContent =
-        `Thanks, your enquiry has been received. Reference: ${result.reference}.` +
-        (
-          result.confirmationSent
-            ? ' We\'ve sent a confirmation email.'
-            : ' We couldn\'t confirm that a confirmation email was sent.'
-        );
+      showThanks(name, email, result.reference, result.confirmationSent === true);
 
     } catch {
-      status.textContent =
-        'We couldn\'t confirm your enquiry. Retry without changing the form, or contact us directly.';
-
+      say(
+        "We couldn't confirm your enquiry. Your details are still in the form, so you can try again or contact us directly.",
+        'error'
+      );
     } finally {
       fields.disabled = false;
+      submit.textContent = submitLabel;
     }
   });
 }

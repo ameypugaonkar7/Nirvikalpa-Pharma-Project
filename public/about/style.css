@@ -1,0 +1,70 @@
+/* About page styles. Shared design tokens and components: /assets/site.css. */
+/* ---------- About page ---------- */
+.btn.light { background: var(--white); border-color: var(--white); color: var(--deep); }
+.btn.light:hover { background: var(--ice); border-color: var(--ice); }
+.ab-page { --ab-gap: clamp(18px, 2.6vw, 30px);
+  display: grid;
+  gap: var(--ab-gap);
+  padding-block: clamp(28px, 4vw, 56px) clamp(40px, 6vw, 72px); }
+.ab-page > * { min-width: 0; }
+/* Hero */
+.ab-hero { display: grid; grid-template-columns: 1fr; gap: clamp(28px, 5vw, 72px); align-items: center; margin-bottom: clamp(6px, 2vw, 22px); }
+.ab-hero-copy { max-width: 850px; }
+.ab-hero h1 { font-size: clamp(2.2rem, 4.6vw, 3.9rem); white-space: pre-line; }
+.ab-hero-copy > * { animation: ab-rise .6s ease both; }
+.ab-hero-copy > :nth-child(2) { animation-delay: .08s; }
+.ab-hero-copy > :nth-child(3) { animation-delay: .16s; }
+/* Section panel: heading on the left, content on the right */
+.ab-split { position: relative; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 2fr);
+  gap: clamp(22px, 4vw, 56px); align-items: start;
+  padding: clamp(24px, 4vw, 48px);
+  border: 1px solid var(--line); border-radius: 20px;
+  background: rgb(255 255 255 / .93);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.ab-split-head h2 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); }
+.ab-split-head p { margin-top: 12px; color: var(--muted); max-width: 30ch; }
+.ab-split-body { min-width: 0; }
+/* About */
+.ab-split-body > p:not(.ab-lead) { max-width: 66ch; color: var(--muted); }
+.ab-lead { max-width: 62ch; margin-bottom: 14px; color: var(--ink); font-size: clamp(1.08rem, 1.7vw, 1.25rem); }
+.ab-story { margin-top: 24px; padding: 20px 22px; border-left: 4px solid var(--blue); border-radius: 0 12px 12px 0; background: var(--ice); }
+.ab-story h3 { font-size: 1.05rem; }
+.ab-story p { margin-top: 8px; color: var(--ink); }
+/* Vision uses the same soft ice background as the story highlight. */
+.ab-dark { border-color: var(--line); background: var(--ice); color: var(--ink); }
+.ab-dark .ab-split-head h2 { color: var(--ink); }
+.ab-dark .ab-split-head p { color: var(--muted); }
+.ab-vision-text { position: relative; max-width: 28ch; color: var(--deep); font-size: clamp(1.4rem, 2.8vw, 2.1rem); font-weight: 600; line-height: 1.3; letter-spacing: -.025em; text-wrap: balance; }
+.ab-hex { position: absolute; right: -30px; bottom: -50px; width: clamp(150px, 22vw, 250px); fill: none; stroke: var(--blue); stroke-opacity: .12; stroke-width: 2; stroke-linejoin: round; pointer-events: none; }
+/* Mission */
+.ab-steps { display: grid; margin: 0; padding: 0; list-style: none; }
+.ab-steps li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; padding-block: 16px; border-top: 1px solid var(--line); }
+.ab-steps li:first-child { border-top: 0; padding-top: 0; }
+.ab-steps li:last-child { padding-bottom: 0; }
+.ab-num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--ice); color: var(--blue); font-size: .9rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.ab-steps p { margin: 0; color: var(--ink); font-weight: 550; }
+/* Icons */
+.ab-icon { display: block; flex: none; width: 46px; height: 46px; padding: 11px; border-radius: 12px; background: var(--ice); color: var(--blue); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* Why choose us */
+.ab-why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.ab-why li { padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); transition: transform .2s ease, box-shadow .2s ease; }
+.ab-why li:hover { transform: translateY(-3px); box-shadow: 0 10px 24px #13345612; }
+.ab-why h3 { margin-top: 14px; font-size: 1.08rem; }
+.ab-why p { margin-top: 6px; color: var(--muted); font-size: .95rem; }
+/* Industries */
+.ab-industries { display: grid; margin: 0; padding: 0; list-style: none; }
+.ab-industries li { display: flex; align-items: center; gap: 16px; padding-block: 18px; border-top: 1px solid var(--line); }
+.ab-industries li:first-child { border-top: 0; padding-top: 0; }
+.ab-industries li:last-child { padding-bottom: 0; }
+.ab-industries h3 { font-size: 1.08rem; }
+.ab-industries p { margin-top: 3px; color: var(--muted); font-size: .95rem; }
+/* Call to action */
+.ab-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; padding: clamp(28px, 4vw, 48px); border-radius: 20px; background: var(--deep); color: var(--white); }
+.ab-cta h2 { color: var(--white); font-size: clamp(1.4rem, 2.6vw, 2rem); }
+.ab-cta p { margin-top: 6px; color: #c2e5ff; }
+@keyframes ab-rise { from { opacity: 0; transform: translateY(10px); } }
+
+@media (max-width: 900px) { .ab-hero, .ab-split { grid-template-columns: 1fr; } .ab-split-head p { max-width: none; } }
+@media (max-width: 600px) { .ab-why { grid-template-columns: 1fr; } .ab-cta { flex-direction: column; align-items: stretch; } }
+@media (prefers-reduced-motion: reduce) { .ab-hero-copy > * { animation: none; } .ab-why li { transition: none; } .ab-why li:hover { transform: none; } }

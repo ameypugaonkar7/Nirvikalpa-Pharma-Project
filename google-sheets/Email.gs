@@ -1,10 +1,10 @@
 const BRAND = {
-  name: 'Nirvikalpa Pharmachem',
-  color: '#0b5d4b',          // header and button colour
+  name: 'Nirvikalpa Pharmachem Pvt. Ltd.',
+  color: '#075888',
   website: '',               // e.g. 'https://yourdomain.com'
-  email: '',                 // e.g. 'info@yourdomain.com'
-  phone: '',                 // e.g. '+91 98765 43210'
-  address: ''                // e.g. 'City, State, India'
+  email: 'info@nirvikalpharmachem.com',
+  phone: '+91 89991 44379  |  +91 91585 00050',
+  address: 'B-63, MIDC Paithan\nChhatrapati Sambhajinagar, Maharashtra\nIndia - 421148'
 };
 
 function escapeHtml_(value) {
@@ -18,6 +18,7 @@ function multiline_(value) {
 
 function logoBlob_() {
   try {
+    // Set LOGO_FILE_ID to the Google Drive file ID for the email logo image.
     const id = PropertiesService.getScriptProperties().getProperty('LOGO_FILE_ID');
     return id ? DriveApp.getFileById(id).getBlob() : null;
   } catch (err) {
@@ -28,7 +29,7 @@ function logoBlob_() {
 
 function layout_(heading, bodyHtml, hasLogo) {
   const contact = [
-    BRAND.address && escapeHtml_(BRAND.address),
+    BRAND.address && multiline_(BRAND.address),
     BRAND.phone && 'Phone: ' + escapeHtml_(BRAND.phone),
     BRAND.email && 'Email: ' + escapeHtml_(BRAND.email),
     BRAND.website && escapeHtml_(BRAND.website)
@@ -48,7 +49,7 @@ function layout_(heading, bodyHtml, hasLogo) {
     <tr><td style="padding:20px 28px;border-top:1px solid #e3e7ea;background:#fafbfc;font-size:12px;line-height:1.6;color:#666666;">
       <strong style="color:#222222;font-size:13px;">${escapeHtml_(BRAND.name)}</strong><br>
       ${contact}
-      ${hasLogo ? '<div style="margin-top:14px;"><img src="cid:logo" alt="' + escapeHtml_(BRAND.name) + '" width="140" style="display:block;border:0;"></div>' : ''}
+      ${hasLogo ? '<div style="margin-top:16px;padding-top:14px;border-top:1px solid #e3e7ea;"><img src="cid:logo" alt="' + escapeHtml_(BRAND.name) + '" width="170" style="display:block;width:170px;max-width:100%;height:auto;border:0;"></div>' : ''}
     </td></tr>
   </table>
 </div>`;
@@ -66,7 +67,7 @@ function messageBox_(message) {
 }
 
 function brandSignOff_() {
-  return [BRAND.name, BRAND.phone, BRAND.email, BRAND.website].filter(Boolean).join('\n');
+  return [BRAND.name, BRAND.address, BRAND.phone, BRAND.email, BRAND.website].filter(Boolean).join('\n');
 }
 
 // ---------- Email to the visitor ----------
@@ -139,7 +140,8 @@ function buildAdminEmail_(enquiry, productName, reference) {
     `Product: ${productName}`,
     `Received: ${received}`,
     `Reference: ${reference}`, '',
-    'Message:', enquiry.message || 'No message provided'
+    'Message:', enquiry.message || 'No message provided', '',
+    brandSignOff_()
   ].join('\n');
 
   return {

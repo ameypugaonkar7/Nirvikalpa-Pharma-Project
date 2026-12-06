@@ -1,0 +1,42 @@
+/* Quality page styles. Shared design tokens and components: /assets/site.css. */
+#quality-process > h2 { text-align: center; }
+.quality-steps { --quality-row-gap: 40px;
+  --quality-lane: clamp(2rem, 13vw, 8rem);
+  --quality-lane-gap: clamp(8px, 1.5vw, 16px);
+  display: grid; gap: var(--quality-row-gap); margin: 24px 0 0;
+  padding: 0; list-style: none; border: 0; border-radius: 0; background: transparent; }
+.quality-step { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--quality-lane); column-gap: var(--quality-lane-gap); }
+.quality-step:nth-child(even) { grid-template-columns: var(--quality-lane) minmax(0, 1fr); }
+.quality-step-card { display: flex; align-items: stretch; min-width: 0; min-height: 92px; overflow: hidden; border: 1px solid var(--deep); border-radius: 10px; background: var(--ink); color: var(--white); box-shadow: 0 4px 12px #1334560c; animation: quality-card-enter .55s cubic-bezier(.2,.75,.3,1) both; }
+.quality-step:nth-child(even) .quality-step-card { grid-area: 1 / 2; flex-direction: row-reverse; }
+.quality-step-card img { flex: 1 1 0; width: 0; min-width: 0; height: clamp(7rem, 15vw, 10rem); object-fit: contain; background: #e5f1f9; }
+.quality-step-card h3 { display: grid; place-items: center; flex: 0 0 clamp(9rem, 27%, 15rem); min-width: 0; padding: 12px; color: var(--white); text-align: center; text-wrap: balance; font-size: clamp(.95rem, 1.65vw, 1.2rem); }
+.quality-step-card h3:only-child { flex: 1; }
+.quality-step-marker { position: relative; display: grid; place-items: center; }
+.quality-step:nth-child(even) .quality-step-marker { grid-area: 1 / 1; }
+.quality-step-marker::before { content: ''; position: absolute; left: calc(-1 * var(--quality-lane-gap)); right: 50%; top: 50%; height: 1px; background: #9db4c9; }
+.quality-step:nth-child(even) .quality-step-marker::before { left: 50%; right: calc(-1 * var(--quality-lane-gap)); }
+.quality-step-number { position: relative; display: grid; width: clamp(1.9rem, 5.5vw, 3.5rem); aspect-ratio: 1; place-items: center; border-radius: 50%; background: var(--deep); color: var(--white); box-shadow: 0 0 0 4px var(--white); font-size: clamp(.72rem, 2vw, 1.15rem); font-weight: 750; font-variant-numeric: tabular-nums; animation: quality-marker-enter .42s ease-out both; }
+.quality-arrow path { stroke-dasharray: 100; stroke-dashoffset: 100; animation: quality-arrow-draw .65s ease-out both; }
+.quality-step:nth-child(1) .quality-step-card, .quality-step:nth-child(1) .quality-step-number { animation-delay: .05s; }
+.quality-step:nth-child(2) .quality-step-card, .quality-step:nth-child(2) .quality-step-number { animation-delay: .18s; }
+.quality-step:nth-child(3) .quality-step-card, .quality-step:nth-child(3) .quality-step-number { animation-delay: .31s; }
+.quality-step:nth-child(4) .quality-step-card, .quality-step:nth-child(4) .quality-step-number { animation-delay: .44s; }
+.quality-step:nth-child(5) .quality-step-card, .quality-step:nth-child(5) .quality-step-number { animation-delay: .57s; }
+.quality-step:nth-child(1) .quality-arrow path { animation-delay: .34s; }
+.quality-step:nth-child(2) .quality-arrow path { animation-delay: .47s; }
+.quality-step:nth-child(3) .quality-arrow path { animation-delay: .60s; }
+.quality-step:nth-child(4) .quality-arrow path { animation-delay: .73s; }
+.quality-arrow { position: absolute; display: block; width: 32px; height: 32px; top: calc(100% + var(--quality-row-gap) / 2); left: 50%; transform: translate(-50%, -50%) rotate(25deg); fill: none; stroke: var(--blue); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.quality-step:nth-child(even) .quality-arrow { transform: translate(-50%, -50%) scaleX(-1) rotate(25deg); }
+.quality-arrow path { animation-fill-mode: both; }
+@keyframes quality-card-enter { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes quality-marker-enter { 0% { opacity: 0; transform: scale(.65); } 75% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes quality-arrow-draw { to { stroke-dashoffset: 0; } }
+
+@media (max-width: 540px) {
+  .quality-step-card, .quality-step:nth-child(even) .quality-step-card { flex-direction: column; }
+  .quality-step-card img { flex: none; width: 100%; height: auto; max-height: 9rem; }
+  .quality-step-card h3 { flex: auto; min-height: 3.75rem; padding-block: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .quality-step-card, .quality-step-number, .quality-arrow path { animation: none; opacity: 1; transform: none; stroke-dashoffset: 0; } }

@@ -1,5 +1,3 @@
-const preview = require('../../public/assets/preview-content.json');
-
 const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const emailPattern = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}$/i;
@@ -55,9 +53,11 @@ function driveLinks(value) {
 
 function publicData(data) {
   if (!data?.ok || !data.content || Array.isArray(data.content) || !Array.isArray(data.products)) throw new Error('Invalid content response');
-  const privateContentKeys = new Set(['admin.email', 'company.email']);
-  const content = Object.fromEntries(Object.keys(preview.content).filter(key => !privateContentKeys.has(key)).map(key => [key,
-    typeof data.content[key] === 'string' ? data.content[key].slice(0, 4000) : preview.content[key]]));
+  const content = {
+    'contact.emails': typeof data.content['contact.emails'] === 'string'
+      ? data.content['contact.emails'].slice(0, 4000)
+      : ''
+  };
   const limited = (row, key, size) => typeof row[key] === 'string' ? row[key].slice(0, size).trim() : '';
   const seen = new Set();
   const products = [];

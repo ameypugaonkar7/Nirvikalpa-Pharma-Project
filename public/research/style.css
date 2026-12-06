@@ -1,0 +1,9 @@
+/* Research page styles. Shared design tokens and components: /assets/site.css. */
+.research-focus { text-align: center; }
+.research-focus .numbered { --research-columns: 3; --research-gap: 20px; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--research-gap); }
+.research-focus .numbered li { flex: 0 0 calc((100% - (var(--research-columns) - 1) * var(--research-gap)) / var(--research-columns)); min-width: 0; overflow-wrap: anywhere; background: var(--ink); border-color: var(--deep); color: var(--ice); }
+.research-focus .numbered li h3, .research-focus .numbered li p { color: var(--ice); }
+.research-focus .numbered li .label { color: #a8d7f0; }
+
+@media (max-width: 760px) { .research-focus .numbered { --research-columns: 2; } }
+@media (max-width: 460px) { .research-focus .numbered { --research-columns: 1; } }

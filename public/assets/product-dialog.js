@@ -22,7 +22,7 @@ export async function revealProductCoa(root) {
 
 export function bindProductImageFallback(main) {
   main.addEventListener('error', ({ target }) => {
-    if (!target.matches?.('img[data-drive-image]')) return;
+    if (!target.matches?.('img[data-product-image]')) return;
     const fallback = target.nextElementSibling;
     if (fallback?.tagName === 'TEMPLATE') target.replaceWith(fallback.content.cloneNode(true));
   }, true);

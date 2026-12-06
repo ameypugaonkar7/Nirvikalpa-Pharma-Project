@@ -47,12 +47,7 @@ export function contactLinks(raw) {
 export function contact(copy, raw) {
   const { phones, emails } = contactLinks(raw);
 
-  const address =
-    raw['contact.address']?.trim() || 'B-63 MIDC Paithan';
-
-  const maps = encodeURIComponent(
-    address.replace(/\s*\n\s*/g, ', ')
-  );
+  const maps = encodeURIComponent('19.538592437288585,75.38074077467658');
 
   return `<div class="wrap contact-page">
     <section class="page-title">
@@ -94,13 +89,13 @@ export function contact(copy, raw) {
 
       <section class="panel contact-map">
         <h2>Our location</h2>
-        <p class="muted">Area map of MIDC Paithan</p>
+        <p class="muted">MIDC Paithan, Maharashtra</p>
 
         <iframe
-          title="OpenStreetMap: MIDC Paithan area"
-          src="https://www.openstreetmap.org/export/embed.html?bbox=75.365,19.530,75.407,19.565&amp;layer=mapnik"
+          title="Google Maps: Paithan MIDC"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3760.0703642435997!2d75.38074077467658!3d19.538592437288585!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bdb13fe278b987f%3A0xe11e714fb1c3134b!2sPaithan%20Midc!5e0!3m2!1sen!2sin!4v1796581625406!5m2!1sen!2sin"
           loading="lazy"
-          referrerpolicy="no-referrer">
+          referrerpolicy="strict-origin-when-cross-origin">
         </iframe>
       </section>
     </div>

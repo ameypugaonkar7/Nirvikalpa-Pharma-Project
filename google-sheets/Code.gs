@@ -42,19 +42,40 @@ function setupSheets() {
   PropertiesService.getScriptProperties().setProperty('SPREADSHEET_ID', book.getId());
 }
 
-// Paste public/assets/preview-content.json into Seed!A1 as one cell; run once.
+// Paste the seed JSON into Seed!A1 (one cell or multiline in column A); run once to seed enquiry emails and products.
 function seedFromSheet() {
   const book = SpreadsheetApp.getActiveSpreadsheet();
   const content = book.getSheetByName('Content');
   const products = book.getSheetByName('Products');
   if (content.getLastRow() !== 1 || products.getLastRow() !== 1) throw new Error('Seed only into empty Content and Products tabs.');
-  const seed = JSON.parse(book.getSheetByName('Seed').getRange('A1').getValue());
-  const copy = Object.entries(seed.content).map(([key, value]) => [key, asText_(value)]);
+  const seed = readSeed_(book.getSheetByName('Seed'));
+  const emailValue = typeof seed.content?.['contact.emails'] === 'string'
+    ? seed.content['contact.emails']
+    : '';
+  const adminEmail = typeof seed.content?.[ENQUIRY_ADMIN_EMAIL_KEY] === 'string'
+    ? seed.content[ENQUIRY_ADMIN_EMAIL_KEY]
+    : '';
+  const copy = [
+    ['contact.emails', asText_(emailValue)],
+    [ENQUIRY_ADMIN_EMAIL_KEY, asText_(adminEmail)]
+  ];
   const rows = seed.products.map(product => [...HEADERS.Products, ...PRODUCT_MEDIA].map(key =>
-    key === 'published' || key === 'specsApproved' ? false : typeof product[key] === 'boolean' ? product
+    key === 'published' ? true : key === 'specsApproved' ? false : typeof product[key] === 'boolean' ? product
       [key] : asText_(product[key] || '')));
   content.getRange(2, 1, copy.length, 2).setNumberFormat('@').setValues(copy);
   products.getRange(2, 1, rows.length, rows[0].length).setNumberFormat('@').setValues(rows);
+}
+
+function readSeed_(sheet) {
+  const values = sheet.getDataRange().getDisplayValues();
+  const source = values.map(row => row.join('\t')).join('\n').trim();
+  try {
+    const seed = JSON.parse(source);
+    if (!seed || !Array.isArray(seed.products)) throw new Error('The JSON must contain a products array.');
+    return seed;
+  } catch (error) {
+    throw new Error('Seed tab must contain the complete valid preview-content.json. Paste it into A1 or as consecutive lines in column A. ' + error.message);
+  }
 }
 
 function doPost(e) {
@@ -67,8 +88,7 @@ function doPost(e) {
     if (!props.SPREADSHEET_ID) return json_({ ok: false, code: 'unavailable' });
     const book = SpreadsheetApp.openById(props.SPREADSHEET_ID);
     if (data.action === 'content') {
-      const content = content_(book);
-      delete content[ENQUIRY_ADMIN_EMAIL_KEY];
+      const content = publicContent_(book);
       return json_({ ok: true, content, products: products_(book), enquiriesEnabled: true });
     }
     if (data.action === 'enquiry') {
@@ -108,6 +128,24 @@ function content_(book) {
   const content = Object.create(null);
   for (const [key, value] of rows_(book.getSheetByName('Content'), 2, 100)) {
     if (key) content[key.trim()] = value.slice(0, 4000);
+  }
+  return content;
+}
+
+function publicContent_(book) {
+  const sheet = book.getSheetByName('Content');
+  const lastRow = sheet.getLastRow();
+  const content = { 'contact.emails': '' };
+  if (lastRow < 2) return content;
+
+  const match = sheet.getRange(2, 1, lastRow - 1, 1)
+    .createTextFinder('contact.emails')
+    .matchEntireCell(true)
+    .findNext();
+  if (match) {
+    content['contact.emails'] = sheet.getRange(match.getRow(), 2)
+      .getDisplayValue()
+      .slice(0, 4000);
   }
   return content;
 }
@@ -156,7 +194,8 @@ function products_(book) {
   const seen = new Set();
   return rows_(sheet, keys.length + mediaCount, 200).flatMap(row => {
     const out = Object.fromEntries(keys.map((key, i) => [key, row[i].trim()]));
-    for (const key of ['published', 'featured', 'specsApproved']) out[key] = /^true$/i.test(out[key]);
+    out.published = !/^false$/i.test(out.published);
+    for (const key of ['featured', 'specsApproved']) out[key] = /^true$/i.test(out[key]);
     if (!out.published || !out.name || out.id.length > 64 || !ID.test(out.id) || seen.has(out.id)) return
     [];
     seen.add(out.id);

@@ -1,26 +1,4 @@
 
-const artwork = new Set([
-  'kojic-acid-dipalmitate',
-  'curcumin',
-  'tetrahydrocurcumin',
-  'kojic-acid',
-  'hydroxyethyl-urea',
-  'benzophenone-3',
-  'benzophenone-4'
-]);
-
-const qualitySteps = [
-  ['raw-materials', 'Raw material quality evaluation'],
-  ['in-process', 'In-process quality monitoring'],
-  ['finished-product', 'Finished product testing'],
-  ['traceability', 'Batch traceability and documentation'],
-  ['requirements', 'Regulatory and customer requirements']
-];
-
-const qualityConnector = `<svg class="quality-arrow" aria-hidden="true" focusable="false" viewBox="0 0 44 44">
-  <path d="M4 7C25 13 19 31 40 37M29 41l11-4-6-10"/>
-</svg>`;
-
 export const enquiryPath = '/enquiry/';
 
 const entities = {
@@ -36,9 +14,11 @@ export const esc = value =>
     ? value.replace(/[&<>"']/g, c => entities[c])
     : '';
 
-const number = i => String(i + 1).padStart(2, '0');
 
-const button = (text, link, style = 'primary') =>
+
+export const number = i => String(i + 1).padStart(2, '0');
+
+export const button = (text, link, style = 'primary') =>
   `<a class="btn ${esc(style)}" href="${esc(link)}">${esc(text)}</a>`;
 
 export function heading(page, copy, intro = copy(`${page}.intro`)) {
@@ -47,7 +27,7 @@ export function heading(page, copy, intro = copy(`${page}.intro`)) {
 <p class="intro">${intro}</p>`;
 }
 
-function hero(page, copy) {
+export function hero(page, copy) {
   const home = page === 'home';
   const about = page === 'about';
   const showImage = !['home', 'about', 'manufacturing', 'research', 'quality'].includes(page);
@@ -85,7 +65,7 @@ width="${image === 'quality.png' ? 1408 : 578}" height="${image === 'quality.png
 </section>`;
 }
 
-function callout(copy, key, label) {
+export function callout(copy, key, label) {
   return `<aside class="callout">
 <div>
 <h2>${copy(`${key}.docsTitle`)}</h2>
@@ -112,15 +92,14 @@ function productImage(p, lazy = true) {
     lazy ? ' loading="lazy"' : ''
   } width="582" height="141" alt=""`;
 
-  const fallback = artwork.has(p.id)
-    ? `${img} src="/assets/artwork/${esc(p.id)}.jpg">`
-    : '<div class="product-image fallback-art" aria-hidden="true"></div>';
+  const fallback = `${img} src="/assets/artwork/${esc(p.id)}.jpg" data-product-image>`;
+  const placeholder = '<div class="product-image fallback-art" aria-hidden="true"></div>';
 
   const remote = driveImage(p);
 
   return remote
-    ? `${img} src="${esc(remote)}" referrerpolicy="no-referrer" data-drive-image><template>${fallback}</template>`
-    : fallback;
+    ? `${img} src="${esc(remote)}" referrerpolicy="no-referrer" data-product-image><template>${fallback}<template>${placeholder}</template></template>`
+    : `${fallback}<template>${placeholder}</template>`;
 }
 
 function formatFormula(value) {
@@ -176,7 +155,7 @@ function productUses(p) {
 const productEnquiry = p =>
   `${enquiryPath}?product=${encodeURIComponent(p.id)}`;
 
-function productCard(p) {
+export function productCard(p) {
   const name = esc(p.name);
   const specs = productSpecs(p);
   const uses = productUses(p);
@@ -275,9 +254,7 @@ function productDetailGrid(p, headingTag = 'h2') {
   const specs = productSpecs(p);
   const uses = productUses(p);
 
-  const figure = driveImage(p) || artwork.has(p.id)
-    ? `<figure>${productImage(p, false)}</figure>`
-    : '';
+  const figure = `<figure>${productImage(p, false)}</figure>`;
 
   const coa = driveCoa(p);
 
@@ -323,7 +300,7 @@ ${button('Enquire about this product', productEnquiry(p))}
 </div>`;
 }
 
-function titledItems(lines) {
+export function titledItems(lines) {
   return lines
     .map(line => {
       const divider = line.indexOf('|');
@@ -338,292 +315,3 @@ function titledItems(lines) {
     .filter(([title]) => title);
 }
 
-const aboutLines = value =>
-  (value || '').split('\n').map(line => line.trim()).filter(Boolean);
-
-const iconFallback = '<path d="m12 4 8 8-8 8-8-8 8-8Z"/>';
-
-const aboutSvg = path =>
-  `<svg class="ab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${path}</svg>`;
-
-const strengthIcons = [
-  [/purity|chem|quality|research/i,
-    '<path d="M9 3h6m-5 0v7l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3M8 15h8"/>'],
-  [/deliver|packag|logistic|manufactur/i,
-    '<path d="m3 7 9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7M12 11v10"/>'],
-  [/environment|eco|sustain|green/i,
-    '<path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19l8-8"/>'],
-  [/regulat|document|complian|support/i,
-    '<path d="M7 3h7l5 5v13H7V3Zm7 0v5h5M10 13h6m-6 4h6"/>']
-];
-
-const strengthText = [
-  [/purity/i, 'Exceptionally pure, safe ingredients made under stringent quality controls.'],
-  [/deliver|packag/i, 'Dependable delivery schedules and packaging options to fit your needs.'],
-  [/environment|eco|sustain/i, 'Eco-friendly practices and responsible sourcing in how we work.'],
-  [/regulat|document/i, 'Regulatory and documentation support for your formulations.']
-];
-
-const industryIcons = [
-  [/skin|personal/i,
-    '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/>'],
-  [/natural|organic/i,
-    '<path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19l8-8"/>'],
-  [/hair|salon/i,
-    '<path d="m12 3 2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3Z"/>']
-];
-
-const industryText = [
-  [/skin|personal/i, 'Ingredients for skincare and personal care formulations.'],
-  [/hair|salon/i, 'Materials for haircare and salon product formulations.'],
-  [/natural|organic/i, 'High-purity materials for natural and organic cosmetics.']
-];
-
-const aboutPick = (title, list, index = 1) =>
-  list.find(([pattern]) => pattern.test(title))?.[index] || '';
-
-const aboutIcon = (title, icons) => aboutSvg(aboutPick(title, icons) || iconFallback);
-
-function aboutSection(id, title, intro, body, modifier = '') {
-  return `<section class="ab-split${modifier}" aria-labelledby="${id}">
-<div class="ab-split-head">
-<h2 id="${id}">${title}</h2>
-${intro ? `<p>${intro}</p>` : ''}
-</div>
-<div class="ab-split-body">
-${body}
-</div>
-</section>`;
-}
-
-function renderAbout(copy, strengths, raw) {
-  const about = copy('about.intro').trim();
-  const aboutDetails = copy('about.note').trim();
-  const overview = copy('about.overview').trim() || copy('home.intro');
-
-  const story = raw['about.story']?.trim() ||
-    'Founded in early 2023 by two brothers with complementary experience in organic chemistry, research and development, quality and regulatory affairs of over 25 years. Our aim is to bridge the gap between promising chemistry and commercially viable manufacturing.';
-
-  const vision = raw['about.vision']?.trim() ||
-    'To be a global leader in purest form of cosmetic raw materials, recognized for innovation, consistency, and sustainability.';
-
-  const missionLines = aboutLines(raw['about.mission']);
-  const mission = missionLines.length ? missionLines : [
-    'To deliver high-purity, safe, and effective cosmetic ingredients',
-    'To support clients with custom solutions and technical expertise',
-    'To continually enhance process efficiency and regulatory compliance',
-    'To promote eco-friendly practices and responsible sourcing'
-  ];
-
-  const industryLines = aboutLines(raw['about.industries']);
-  const industries = titledItems(industryLines.length ? industryLines : [
-    'Skincare and Personal Care',
-    'Haircare and Salon Products',
-    'Natural and Organic Cosmetics'
-  ]);
-
-  const aboutBody = `${about ? `<p class="ab-lead">${about}</p>` : ''}
-${aboutDetails ? `<p>${aboutDetails}</p>` : ''}
-${story ? `<div class="ab-story">
-<h3>${copy('about.storyTitle').trim() || 'Our story'}</h3>
-<p>${esc(story)}</p>
-</div>` : ''}`;
-
-  const visionBody = `<svg class="ab-hex" viewBox="0 0 260 260" aria-hidden="true" focusable="false">
-<path d="M155 0l45 26v52l-45 26-45-26V26z"/>
-<path d="M110 78l45 26v52l-45 26-45-26v-52z"/>
-<path d="M155 156l45 26v52l-45 26-45-26v-52z"/>
-</svg>
-<p class="ab-vision-text">${esc(vision)}</p>`;
-
-  const missionBody = `<ol class="ab-steps" role="list">
-${mission.map((item, i) => `<li>
-<span class="ab-num" aria-hidden="true">${number(i)}</span>
-<p>${esc(item)}</p>
-</li>`).join('')}
-</ol>`;
-
-  const strengthsBody = `<ul class="ab-why" role="list">
-${strengths.map(([title, body]) => `<li>
-${aboutIcon(title, strengthIcons)}
-<h3>${esc(title)}</h3>
-<p>${esc(body || aboutPick(title, strengthText))}</p>
-</li>`).join('')}
-</ul>`;
-
-  const industriesBody = `<ul class="ab-industries" role="list">
-${industries.map(([title, body]) => `<li>
-${aboutIcon(title, industryIcons)}
-<div>
-<h3>${esc(title)}</h3>
-<p>${esc(body || aboutPick(title, industryText))}</p>
-</div>
-</li>`).join('')}
-</ul>`;
-
-  return `<div class="wrap ab-page">
-
-<section class="ab-hero">
-<div class="ab-hero-copy">
-${heading('about', copy, overview)}
-</div>
-</section>
-
-${about || aboutDetails || story
-    ? aboutSection('ab-about-title', copy('about.aboutTitle').trim() || 'About us',
-        'Nirvikalpa Pharmachem Pvt. Ltd.', aboutBody)
-    : ''}
-
-${aboutSection('ab-vision-title', copy('about.visionTitle').trim() || 'Our vision',
-    'Where we are headed.', visionBody, ' ab-dark')}
-
-${aboutSection('ab-mission-title', copy('about.missionTitle').trim() || 'Our mission',
-    copy('about.missionIntro').trim() || 'The commitments that guide how we work with every client.',
-    missionBody)}
-
-${strengths.length
-    ? aboutSection('ab-why-title', copy('about.sectionTitle').trim() || 'Why choose us',
-        copy('about.sectionIntro').trim() || 'What brands can count on when they work with us.',
-        strengthsBody, ' ab-dark')
-    : ''}
-
-${aboutSection('ab-industries-title', copy('about.industriesTitle').trim() || 'Industries we serve',
-    copy('about.industriesIntro').trim() || 'Our ingredients are the foundation for formulations across beauty and personal care.',
-    industriesBody)}
-
-<section class="ab-cta">
-<div>
-<h2>Looking for the right ingredient?</h2>
-<p>Tell us about your formulation and our team will get back to you.</p>
-</div>
-${button('Send an enquiry', enquiryPath, 'light')}
-</section>
-
-</div>`;
-}
-
-export function renderPage(page, copy, raw, products, available) {
-  const status = available
-    ? 'No products are listed here yet.'
-    : 'The product catalogue is temporarily unavailable. Please contact our team.';
-
-  if (page === 'home') {
-    const featured = products
-      .filter(p => p.featured === true)
-      .slice(0, 3);
-
-    return `${hero(page, copy)}
-
-${featured.length ? `<section class="wrap section">
-<p class="eyebrow">The product edit</p>
-
-<div class="section-heading">
-<h2>${copy('home.featureTitle')}</h2>
-<a href="/products/">View all products</a>
-</div>
-
-<div class="catalogue">${featured.map(productCard).join('')}</div>
-
-</section>` : ''}`;
-  }
-
-  if (page === 'products') {
-    return `<div class="wrap">
-
-<section class="page-title">
-${heading(page, copy)}
-</section>
-
-<section aria-label="Product catalogue">
-<div class="catalogue-heading">
-<p class="entry-count">
-${products.length}
-${products.length === 1 ? 'ingredient' : 'ingredients'}
-</p>
-</div>
-
-${products.length
-        ? `<div class="catalogue">${products.map(productCard).join('')}</div>`
-        : `<p class="muted">${status}</p>`}
-
-</section>
-
-<div class="product-docs">
-${callout(copy, 'products', 'Request product documents')}
-</div>
-
-</div>`;
-  }
-
-  const items = (raw[`${page}.items`] || '')
-    .split('\n')
-    .map(line => line.trim())
-    .filter(Boolean);
-
-  if (page === 'about') {
-    return renderAbout(copy, titledItems(items), raw);
-  }
-
-  if (page === 'quality') {
-    const steps = items.length
-      ? items
-      : qualitySteps.map(([, title]) => title);
-
-    return `${hero(page, copy)}
-
-<section id="quality-process" class="wrap section">
-<h2>${copy('quality.sectionTitle').trim() || 'How we check quality'}</h2>
-
-<ol class="quality-steps" role="list">
-${steps.map((line, i) => {
-        const illustration = qualitySteps.find(
-          ([, label]) => label === line
-        )?.[0];
-
-        const connector =
-          i < steps.length - 1 ? qualityConnector : '';
-
-        return `<li class="quality-step">
-
-<div class="quality-step-card">
-${illustration
-            ? `<img src="/assets/artwork/quality-${illustration}.svg"
-width="360" height="200" alt="">`
-            : ''}
-
-<h3>${esc(line)}</h3>
-</div>
-
-<div class="quality-step-marker" aria-hidden="true">
-<span class="quality-step-number">${number(i)}</span>
-</div>
-
-${connector}
-</li>`;
-      }).join('')}
-</ol>
-
-</section>`;
-  }
-
-  return `${hero(page, copy)}
-
-<section class="wrap section${page === 'research' ? ' research-focus' : page === 'manufacturing' ? ' manufacturing-focus' : ''}">
-<h2>${copy(`${page}.sectionTitle`)}</h2>
-
-<ol class="numbered">
-${titledItems(items).map(([title, body], i) =>
-      `<li>
-<span class="label" aria-hidden="true">${number(i)}</span>
-<h3>${esc(title)}</h3>
-${body ? `<p>${esc(body)}</p>` : ''}
-</li>`
-    ).join('')}
-</ol>
-
-${raw[`${page}.note`]
-      ? `<p class="callout">${copy(`${page}.note`)}</p>`
-      : ''}
-
-</section>`;
-}

@@ -1,6 +1,7 @@
-import { contact, renderEnquiry, bindEnquiry } from './contact.js';
+import { bindEnquiry } from './contact.js';
 import { renderFooter } from './footer.js';
-import { enquiryPath, esc, renderPage, renderProductDetail } from './pages.js';
+import { pageContent } from './page-content.js';
+import { enquiryPath, esc, renderProductDetail } from './pages.js';
 import { bindProductDialog, bindProductImageFallback, productDialog, revealProductCoa } from './product-dialog.js';
 
 const loader = document.createElement('div');
@@ -74,39 +75,48 @@ async function start() {
     location.replace(productId ? `${enquiryPath}?product=${encodeURIComponent(productId)}` : enquiryPath);
     return;
   }
-  let data;
   let online = false;
-  const preview = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  const data = {
+    content: { ...pageContent },
+    products: [],
+    enquiriesEnabled: false
+  };
+
   try {
-    data = await json('/api/content', 8500);
-    if (!data.content || !Array.isArray(data.products)) throw new Error('Invalid content');
-    online = true;
-  } catch {
-    try { data = await json('/assets/preview-content.json', 3000); }
-    catch {
-      main.innerHTML = '<p class="wrap loading">Website content is temporarily unavailable. Please try again later.</p>';
-      return;
+    const remote = await json('/api/content', 8500);
+    if (!remote.content || !Array.isArray(remote.products)) throw new Error('Invalid content');
+    if (typeof remote.content['contact.emails'] === 'string') {
+      data.content['contact.emails'] = remote.content['contact.emails'];
     }
-    if (!preview) data.products = [];
-  }
+    data.products = remote.products;
+    data.enquiriesEnabled = remote.enquiriesEnabled === true;
+    online = true;
+  } catch { /* Keep page copy in code when the Sheet API is unavailable. */ }
+
   const copy = key => esc(data.content[key]);
   const products = data.products.filter(p => p && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.id));
-  if ((page === 'home' || page === 'products') && products.some(p => p.imageUrl)) bindProductImageFallback(main);
+  const renderer = await import(page === 'home' ? '../index.js' : `../${page}/script.js`);
+  if ((page === 'home' || page === 'products') && products.length) bindProductImageFallback(main);
   footer.innerHTML = renderFooter(routes, page, data.content);
   if (page === 'enquiry') {
-    const canSubmit = online && data.enquiriesEnabled === true;
-    main.innerHTML = renderEnquiry(copy, products, canSubmit, productId);
+    const canSubmit = online && data.enquiriesEnabled;
+    main.innerHTML = renderer.render(copy, products, canSubmit, productId);
     bindEnquiry(canSubmit);
   } else if (page === 'contact') {
-    main.innerHTML = contact(copy, data.content);
+    main.innerHTML = renderer.render(copy, data.content);
   } else if (page === 'products' && productId !== null) {
     const product = products.find(p => p.id === productId);
     if (product) document.title = `${product.name} | Nirvikalpa Pharmachem`;
-    main.innerHTML = renderProductDetail(product, online || preview);
+    main.innerHTML = renderProductDetail(product, online);
     if (product) void revealProductCoa(main);
   } else {
     const cataloguePage = page === 'home' || page === 'products';
-    main.innerHTML = renderPage(page, copy, data.content, products, online || preview) + (cataloguePage ? productDialog : '');
+    const rendered = page === 'home'
+      ? renderer.render(copy, products)
+      : page === 'products'
+        ? renderer.render(copy, products, online)
+        : renderer.render(copy, data.content);
+    main.innerHTML = rendered + (cataloguePage ? productDialog : '');
     if (cataloguePage) bindProductDialog(main, products);
   }
   if (location.hash) {

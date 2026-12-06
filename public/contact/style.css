@@ -1,0 +1,17 @@
+/* Contact page styles. Shared design tokens and components: /assets/site.css. */
+.contact-grid { display: grid; gap: 22px; margin-block: 8px 36px; }
+.contact-page .page-title { margin-block: 24px 18px; padding: clamp(24px, 4vw, 54px); border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(120deg, var(--white), var(--ice)); }
+.contact-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+.contact-grid .panel { border-radius: 12px; padding: clamp(20px, 3vw, 36px); }
+.contact-details { background: var(--deep); border-color: var(--deep); color: var(--white); }
+.contact-details .eyebrow, .contact-details .label, .contact-details a { color: #c2e5ff; }
+.contact-details a:focus-visible { outline-color: #c2e5ff; }
+.contact-details dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; margin-block: 20px; }
+.contact-details dl > div { padding-block: 12px; border-top: 1px solid #4a6680; }
+.contact-details dt { margin-bottom: 5px; }
+.contact-details dd { white-space: pre-line; overflow-wrap: anywhere; }
+.contact-details h2 { margin-top: 8px; }
+.contact-map iframe { display: block; width: 100%; height: clamp(280px, 35vw, 360px); margin-top: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--ice); }
+
+@media (max-width: 760px) { .contact-grid { grid-template-columns: 1fr; } }
+@media (max-width: 460px) { .contact-details dl { grid-template-columns: 1fr; } }

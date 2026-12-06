@@ -1,0 +1,45 @@
+/* Products page styles. Shared design tokens and components: /assets/site.css. */
+.product-docs { padding-bottom: 36px; }
+.section-heading, .catalogue-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 24px; }
+.catalogue { --catalogue-columns: 3; --catalogue-gap: 16px; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--catalogue-gap); }
+.catalogue-heading { padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); }
+.product { background: var(--white); border: 1px solid var(--line); border-radius: 8px; padding: 14px; scroll-margin-block: 18px; }
+.product:target { outline: 2px solid var(--blue); }
+.product-image { border-radius: 4px; aspect-ratio: 582 / 141; object-fit: cover; background: var(--ice); }
+.fallback-art { background: linear-gradient(132deg, var(--ice), #c4dcee); }
+.catalogue > .product { flex: 0 0 calc((100% - (var(--catalogue-columns) - 1) * var(--catalogue-gap)) / var(--catalogue-columns)); min-width: 0; padding: 12px; }
+.catalogue .product-image { width: 100%; height: clamp(120px, 14vw, 148px); aspect-ratio: auto; }
+.catalogue .product-info { padding: 10px 4px 8px; overflow-wrap: anywhere; }
+.catalogue h3 { font-size: clamp(1.1rem, 1.7vw, 1.3rem); }
+.catalogue .product-summary { display: grid; gap: 8px; padding-block: 8px 10px; border-top: 1px solid var(--line); font-size: .9rem; line-height: 1.4; }
+.catalogue .specs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin: 0; }
+.catalogue .details { grid-template-columns: fit-content(40%) minmax(0, 1fr); gap: 4px 8px; margin: 0; font-size: inherit; }
+.product-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; margin-top: 8px; }
+.product-actions a { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; font-size: .9rem; }
+.product-enquiry { padding-inline: 8px; border-radius: 6px; background: var(--ice); text-decoration: none; }
+.product-enquiry:hover { text-decoration: underline; }
+.product-enquiry-icon { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.specs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 16px; margin-top: 12px; }
+.specs dd, .details dd { overflow-wrap: anywhere; }
+.molecular-formula { display: inline-block; max-width: 100%; padding: 3px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--ice); color: var(--deep); font: 650 1rem/1.35 ui-monospace, 'Courier New', monospace; }
+.details { margin: 14px 0; display: grid; grid-template-columns: minmax(5.5rem, auto) 1fr; gap: 3px 12px; color: var(--muted); font-size: .95rem; }
+.details dt { font-weight: 700; color: var(--ink); }
+.product-detail-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: start; gap: 22px; padding-bottom: 44px; }
+.product-detail-grid > .panel:only-child { grid-column: 1 / -1; }
+.product-detail-grid figure { overflow: hidden; border: 1px solid var(--line); border-radius: 7px; }
+.product-detail-grid figure + .panel { margin-top: 18px; }
+.product-detail-grid .specs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); margin-block: 18px; }
+.product-coa-title { margin-top: 18px; font-size: 1.1rem; }
+.product-coa-preview-panel { margin-top: 20px; }
+.product-coa-preview { display: block; width: 100%; height: min(65vh, 620px); min-height: 320px; margin-top: 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--white); }
+.product-dialog { width: min(880px, calc(100% - 28px)); max-height: calc(100% - 28px); padding: clamp(16px, 4vw, 28px); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; overscroll-behavior: contain; }
+.product-dialog::backdrop { background: rgb(14 34 54 / .64); }
+body:has(.product-dialog[open]) { overflow: hidden; }
+.product-dialog-close { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+.product-dialog-body > h2 { margin-block: 5px 18px; overflow-wrap: anywhere; }
+.product-dialog .product-detail-grid { padding-bottom: 0; }
+
+@media (max-width: 900px) { .catalogue { --catalogue-columns: 2; } }
+@media (max-width: 760px) { .product-detail-grid { grid-template-columns: 1fr; } }
+@media (max-width: 540px) { .catalogue { --catalogue-columns: 1; } }
+@media (max-width: 460px) { .specs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

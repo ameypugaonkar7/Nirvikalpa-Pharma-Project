@@ -1,0 +1,4 @@
+/* Manufacturing page styles. Shared design tokens and components: /assets/site.css. */
+.manufacturing-focus .numbered li { background: var(--ink); border-color: var(--deep); color: var(--ice); }
+.manufacturing-focus .numbered li h3, .manufacturing-focus .numbered li p { color: var(--ice); }
+.manufacturing-focus .numbered li .label { color: #a8d7f0; }

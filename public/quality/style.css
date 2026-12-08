@@ -1,42 +1,382 @@
 /* Quality page styles. Shared design tokens and components: /assets/site.css. */
-#quality-process > h2 { text-align: center; }
-.quality-steps { --quality-row-gap: 40px;
-  --quality-lane: clamp(2rem, 13vw, 8rem);
-  --quality-lane-gap: clamp(8px, 1.5vw, 16px);
-  display: grid; gap: var(--quality-row-gap); margin: 24px 0 0;
-  padding: 0; list-style: none; border: 0; border-radius: 0; background: transparent; }
-.quality-step { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--quality-lane); column-gap: var(--quality-lane-gap); }
-.quality-step:nth-child(even) { grid-template-columns: var(--quality-lane) minmax(0, 1fr); }
-.quality-step-card { display: flex; align-items: stretch; min-width: 0; min-height: 92px; overflow: hidden; border: 1px solid var(--deep); border-radius: 10px; background: var(--ink); color: var(--white); box-shadow: 0 4px 12px #1334560c; animation: quality-card-enter .55s cubic-bezier(.2,.75,.3,1) both; }
-.quality-step:nth-child(even) .quality-step-card { grid-area: 1 / 2; flex-direction: row-reverse; }
-.quality-step-card img { flex: 1 1 0; width: 0; min-width: 0; height: clamp(7rem, 15vw, 10rem); object-fit: contain; background: #e5f1f9; }
-.quality-step-card h3 { display: grid; place-items: center; flex: 0 0 clamp(9rem, 27%, 15rem); min-width: 0; padding: 12px; color: var(--white); text-align: center; text-wrap: balance; font-size: clamp(.95rem, 1.65vw, 1.2rem); }
-.quality-step-card h3:only-child { flex: 1; }
-.quality-step-marker { position: relative; display: grid; place-items: center; }
-.quality-step:nth-child(even) .quality-step-marker { grid-area: 1 / 1; }
-.quality-step-marker::before { content: ''; position: absolute; left: calc(-1 * var(--quality-lane-gap)); right: 50%; top: 50%; height: 1px; background: #9db4c9; }
-.quality-step:nth-child(even) .quality-step-marker::before { left: 50%; right: calc(-1 * var(--quality-lane-gap)); }
-.quality-step-number { position: relative; display: grid; width: clamp(1.9rem, 5.5vw, 3.5rem); aspect-ratio: 1; place-items: center; border-radius: 50%; background: var(--deep); color: var(--white); box-shadow: 0 0 0 4px var(--white); font-size: clamp(.72rem, 2vw, 1.15rem); font-weight: 750; font-variant-numeric: tabular-nums; animation: quality-marker-enter .42s ease-out both; }
-.quality-arrow path { stroke-dasharray: 100; stroke-dashoffset: 100; animation: quality-arrow-draw .65s ease-out both; }
-.quality-step:nth-child(1) .quality-step-card, .quality-step:nth-child(1) .quality-step-number { animation-delay: .05s; }
-.quality-step:nth-child(2) .quality-step-card, .quality-step:nth-child(2) .quality-step-number { animation-delay: .18s; }
-.quality-step:nth-child(3) .quality-step-card, .quality-step:nth-child(3) .quality-step-number { animation-delay: .31s; }
-.quality-step:nth-child(4) .quality-step-card, .quality-step:nth-child(4) .quality-step-number { animation-delay: .44s; }
-.quality-step:nth-child(5) .quality-step-card, .quality-step:nth-child(5) .quality-step-number { animation-delay: .57s; }
-.quality-step:nth-child(1) .quality-arrow path { animation-delay: .34s; }
-.quality-step:nth-child(2) .quality-arrow path { animation-delay: .47s; }
-.quality-step:nth-child(3) .quality-arrow path { animation-delay: .60s; }
-.quality-step:nth-child(4) .quality-arrow path { animation-delay: .73s; }
-.quality-arrow { position: absolute; display: block; width: 32px; height: 32px; top: calc(100% + var(--quality-row-gap) / 2); left: 50%; transform: translate(-50%, -50%) rotate(25deg); fill: none; stroke: var(--blue); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
-.quality-step:nth-child(even) .quality-arrow { transform: translate(-50%, -50%) scaleX(-1) rotate(25deg); }
-.quality-arrow path { animation-fill-mode: both; }
-@keyframes quality-card-enter { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
-@keyframes quality-marker-enter { 0% { opacity: 0; transform: scale(.65); } 75% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
-@keyframes quality-arrow-draw { to { stroke-dashoffset: 0; } }
 
-@media (max-width: 540px) {
-  .quality-step-card, .quality-step:nth-child(even) .quality-step-card { flex-direction: column; }
-  .quality-step-card img { flex: none; width: 100%; height: auto; max-height: 9rem; }
-  .quality-step-card h3 { flex: auto; min-height: 3.75rem; padding-block: 10px; }
+/* Ensure hero headline never collides with fixed top header */
+body[data-page="quality"] .hero {
+  padding-top: clamp(6.5rem, 11vw, 8.5rem);
 }
-@media (prefers-reduced-motion: reduce) { .quality-step-card, .quality-step-number, .quality-arrow path { animation: none; opacity: 1; transform: none; stroke-dashoffset: 0; } }
+
+#quality-process {
+  --q-navy: var(--ink, #0d2b45);
+  --q-deep: var(--deep, #133456);
+  --q-accent: var(--blue, #1d6fa5);
+  --q-glow: #38bdf8;
+  --q-track: #bfd5e6;
+  --q-node-size: 3.1rem;
+  --q-gap: 1.15rem;
+}
+
+.quality-section-head {
+  text-align: center;
+  max-width: 42rem;
+  margin: 0 auto 2.5rem;
+}
+
+.quality-section-head h2 {
+  margin: 0;
+  color: var(--q-navy);
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  letter-spacing: -0.02em;
+}
+
+.quality-section-sub {
+  margin: 0.55rem 0 0;
+  color: #46627a;
+  font-size: clamp(0.95rem, 1.3vw, 1.08rem);
+}
+
+/* =========================================================
+   DESKTOP: Horizontal Connected Pipeline (5 Columns)
+   ========================================================= */
+.quality-steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--q-gap);
+  align-items: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Continuous horizontal connector line running through all numbered nodes */
+.quality-steps::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--q-node-size) / 2);
+  left: calc(10% - 0.5rem);
+  right: calc(10% - 0.5rem);
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--q-navy) 0%, var(--q-accent) 55%, var(--q-track) 100%);
+  z-index: 0;
+}
+
+.quality-step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  animation: quality-step-enter 0.55s cubic-bezier(0.2, 0.75, 0.3, 1) both;
+  animation-delay: calc(var(--step-index, 0) * 90ms);
+}
+
+/* Numbered Circular Badge */
+.quality-step-marker {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-bottom: 1.15rem;
+}
+
+.quality-step-number {
+  display: grid;
+  place-items: center;
+  width: var(--q-node-size);
+  height: var(--q-node-size);
+  border-radius: 50%;
+  background: var(--q-navy);
+  color: var(--white, #ffffff);
+  font-size: 0.95rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  border: 3px solid var(--white, #ffffff);
+  box-shadow:
+    0 0 0 3px rgba(29, 111, 165, 0.25),
+    0 8px 18px rgba(13, 43, 69, 0.22);
+  transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Process Card */
+.quality-step-card {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 1.25rem 1.1rem 1.35rem;
+  border-radius: 16px;
+  background: linear-gradient(165deg, var(--q-deep) 0%, var(--q-navy) 100%);
+  color: var(--white, #ffffff);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 28px rgba(13, 43, 69, 0.12);
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 0.28s ease,
+    color 0.28s ease,
+    box-shadow 0.28s ease,
+    border-color 0.28s ease;
+}
+
+/* Subtle top pointer notch toward the numbered node */
+.quality-step-card::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  background: var(--q-deep);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  transform: translateX(-50%) rotate(45deg);
+  transition: background-color 0.28s ease, border-color 0.28s ease;
+}
+
+/* Interactive Hover / Focus State (mirrors the crisp white highlight card) */
+.quality-step:hover .quality-step-number,
+.quality-step:focus-within .quality-step-number {
+  transform: scale(1.1);
+  background: var(--q-accent);
+  box-shadow:
+    0 0 0 4px rgba(56, 189, 248, 0.35),
+    0 10px 22px rgba(13, 43, 69, 0.28);
+}
+
+.quality-step:hover .quality-step-card,
+.quality-step:focus-within .quality-step-card {
+  transform: translateY(-6px);
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--q-navy);
+  border-color: var(--q-accent);
+  box-shadow: 0 18px 36px rgba(13, 43, 69, 0.16);
+}
+
+.quality-step:hover .quality-step-card::before,
+.quality-step:focus-within .quality-step-card::before {
+  background: #ffffff;
+  border-color: var(--q-accent);
+}
+
+/* Card Header (Icon + Title) */
+.quality-card-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 0.95rem;
+}
+
+.quality-card-icon {
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #7dd3fc;
+  flex-shrink: 0;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.quality-card-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.quality-step:hover .quality-card-icon,
+.quality-step:focus-within .quality-card-icon {
+  background: var(--q-navy);
+  color: var(--white, #ffffff);
+}
+
+.quality-step-card h3 {
+  margin: 0;
+  color: inherit;
+  font-size: 1.03rem;
+  font-weight: 700;
+  line-height: 1.32;
+  text-wrap: balance;
+}
+
+/* Bullet Checks List */
+.quality-checks {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.87rem;
+  line-height: 1.4;
+  color: #dcebf7;
+  transition: color 0.25s ease;
+}
+
+.quality-checks li {
+  position: relative;
+  padding-left: 0.95rem;
+}
+
+.quality-checks li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.52em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #60a5fa;
+  transition: background-color 0.25s ease;
+}
+
+.quality-step:hover .quality-checks,
+.quality-step:focus-within .quality-checks {
+  color: #26435c;
+}
+
+.quality-step:hover .quality-checks li::before,
+.quality-step:focus-within .quality-checks li::before {
+  background: var(--q-accent);
+}
+
+/* Styling for Stages 04 & 05 that have no sub-bullets */
+.quality-milestone-note {
+  margin: auto 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: #b7d3ea;
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+
+.quality-step:hover .quality-milestone-note,
+.quality-step:focus-within .quality-milestone-note {
+  color: #46627a;
+  border-top-color: #d6e4f0;
+}
+
+/* =========================================================
+   TABLET & MOBILE: Responsive Vertical Stepped Track
+   ========================================================= */
+@media (max-width: 1080px) {
+  #quality-process {
+    --q-node-size: 2.75rem;
+  }
+
+  .quality-steps {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    max-width: 44rem;
+    margin: 0 auto;
+  }
+
+  /* Switch horizontal line to a vertical left-anchored track */
+  .quality-steps::before {
+    top: calc(var(--q-node-size) / 2);
+    bottom: calc(var(--q-node-size) / 2);
+    left: calc(var(--q-node-size) / 2 - 1.5px);
+    right: auto;
+    width: 3px;
+    height: auto;
+    background: linear-gradient(180deg, var(--q-navy) 0%, var(--q-accent) 60%, var(--q-track) 100%);
+  }
+
+  .quality-step {
+    display: grid;
+    grid-template-columns: var(--q-node-size) minmax(0, 1fr);
+    column-gap: 1rem;
+    align-items: start;
+  }
+
+  .quality-step-marker {
+    margin-bottom: 0;
+    padding-top: 0.65rem;
+  }
+
+  .quality-step-card {
+    padding: 1.2rem 1.35rem;
+  }
+
+  /* Rotate pointer notch to face left toward the vertical timeline node */
+  .quality-step-card::before {
+    top: 1.45rem;
+    left: -6px;
+    transform: rotate(-45deg);
+  }
+
+  .quality-step:hover .quality-step-card,
+  .quality-step:focus-within .quality-step-card {
+    transform: translateX(4px);
+  }
+
+  .quality-card-head {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .quality-step-card h3 {
+    font-size: 1.1rem;
+  }
+
+  /* Two-column checklist on wider phones/tablets for long lists like Stage 03 */
+  .quality-checks {
+    grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+    column-gap: 1.25rem;
+  }
+}
+
+@media (max-width: 520px) {
+  #quality-process {
+    --q-node-size: 2.35rem;
+  }
+
+  .quality-step {
+    column-gap: 0.75rem;
+  }
+
+  .quality-step-number {
+    font-size: 0.85rem;
+  }
+
+  .quality-step-card {
+    padding: 1.05rem 1.1rem;
+    border-radius: 13px;
+  }
+
+  .quality-step-card::before {
+    top: 1.25rem;
+  }
+
+  .quality-checks {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Entrance Animation */
+@keyframes quality-step-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quality-step,
+  .quality-step-card,
+  .quality-step-number {
+    animation: none;
+    transition: none;
+  }
+}

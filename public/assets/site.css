@@ -153,6 +153,7 @@ body:not(.ready) :is(.skip, #site-header, #main, #site-footer) { visibility: hid
 .hero, .page-title { padding-block: 24px; }
 h1, .hero.home h1, .hero:not(.home) h1, .page-title h1, .about-main h1 { font-size: clamp(1.85rem, 7.5vw, 2.5rem); line-height: 1.08; margin-block: 9px 12px; }
 .hero img, .home img { max-height: 260px; }
+#site-header .logo, #site-header.is-scrolled .logo { width: clamp(145px, 25vw, 175px); }
 .about-layout { grid-template-columns: 1fr; gap: 18px; padding-block: 20px; }
 .about-main, .about-side { gap: 14px; }
 .hero { gap: 20px; }
@@ -163,6 +164,7 @@ h1, .hero.home h1, .hero:not(.home) h1, .page-title h1, .about-main h1 { font-si
 .foot-contact { grid-column: 1 / -1; }
 }
 @media (max-width: 460px) {
+#site-header .logo, #site-header.is-scrolled .logo { width: clamp(120px, 38vw, 150px); }
 .foot-contact { grid-column: auto; }
 .foot-contact address { grid-template-columns: 1fr; }
 .foot-contact .foot-address { grid-column: auto; }

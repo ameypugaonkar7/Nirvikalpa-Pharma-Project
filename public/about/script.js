@@ -30,6 +30,37 @@ const iconFallback = '<path d="m12 4 8 8-8 8-8-8 8-8Z"/>';
 const aboutSvg = path =>
   `<svg class="ab-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${path}</svg>`;
 
+const hexBackdrop = `<svg class="ab-hex" viewBox="0 0 260 260" aria-hidden="true" focusable="false">
+  <path d="M155 0l45 26v52l-45 26-45-26V26z"/>
+  <path d="M110 78l45 26v52l-45 26-45-26v-52z"/>
+  <path d="M155 156l45 26v52l-45 26-45-26v-52z"/>
+</svg>`;
+
+const heroHighlights = [
+  {
+    icon: '<path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2Z"/>',
+    value: '2023',
+    label: 'Founded'
+  },
+  {
+    icon: '<path d="M9 3h6m-5 0v7l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3M8 15h8"/>',
+    value: '25+ Years',
+    label: 'Combined R&D & Regulatory Experience'
+  },
+  {
+    icon: '<path d="M3 21h18M5 21V7l8-4v18m6 0V11l-6-4"/>',
+    value: 'MIDC Paithan',
+    label: 'Manufacturing Facility'
+  }
+];
+
+const missionIcons = [
+  '<path d="M9 3h6m-5 0v7l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3M8 15h8"/>',
+  '<path d="M12 3 4 6.5v5.5c0 5.1 3.4 9.7 8 11 4.6-1.3 8-5.9 8-11V6.5L12 3Zm-3 9.5 2 2 4-4"/>',
+  '<path d="M7 3h7l5 5v13H7V3Zm7 0v5h5M10 13h6m-6 4h6"/>',
+  '<path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19l8-8"/>'
+];
+
 const strengthIcons = [
   [/purity|chem|quality|research/i,
     '<path d="M9 3h6m-5 0v7l-5 8a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-8V3M8 15h8"/>'],
@@ -68,18 +99,6 @@ const aboutPick = (title, list, index = 1) =>
 
 const aboutIcon = (title, icons) => aboutSvg(aboutPick(title, icons) || iconFallback);
 
-function aboutSection(id, title, intro, body, modifier = '') {
-  return `<section class="ab-split${modifier}" aria-labelledby="${id}">
-<div class="ab-split-head">
-<h2 id="${id}">${title}</h2>
-${intro ? `<p>${intro}</p>` : ''}
-</div>
-<div class="ab-split-body">
-${body}
-</div>
-</section>`;
-}
-
 export function render(copy, raw) {
   const strengths = titledItems(aboutLines(raw['about.items']));
   const about = copy('about.intro').trim();
@@ -87,7 +106,7 @@ export function render(copy, raw) {
   const overview = copy('about.overview').trim() || copy('home.intro');
 
   const story = raw['about.story']?.trim() ||
-    'Founded in early 2023 by two brothers with complementary experience in organic chemistry, research and development, quality and regulatory affairs of over 25 years. Our aim is to bridge the gap between promising chemistry and commercially viable manufacturing.';
+    'Founded in early 2023 by two brothers with complementary experience in organic chemistry, research and development, quality and regulatory affairs.';
 
   const vision = raw['about.vision']?.trim() ||
     'To be a global leader in purest form of cosmetic raw materials, recognized for innovation, consistency, and sustainability.';
@@ -107,83 +126,124 @@ export function render(copy, raw) {
     'Natural and Organic Cosmetics'
   ]);
 
-  const aboutBody = `${about ? `<p class="ab-lead">${about}</p>` : ''}
-${aboutDetails ? `<p>${aboutDetails}</p>` : ''}
-${story ? `<div class="ab-story">
-<h3>${copy('about.storyTitle').trim() || 'Our story'}</h3>
-<p>${esc(story)}</p>
-</div>` : ''}`;
-
-  const visionBody = `<svg class="ab-hex" viewBox="0 0 260 260" aria-hidden="true" focusable="false">
-<path d="M155 0l45 26v52l-45 26-45-26V26z"/>
-<path d="M110 78l45 26v52l-45 26-45-26v-52z"/>
-<path d="M155 156l45 26v52l-45 26-45-26v-52z"/>
-</svg>
-<p class="ab-vision-text">${esc(vision)}</p>`;
-
-  const missionBody = `<ol class="ab-steps" role="list">
-${mission.map((item, i) => `<li>
-<span class="ab-num" aria-hidden="true">${number(i)}</span>
-<p>${esc(item)}</p>
-</li>`).join('')}
-</ol>`;
-
-  const strengthsBody = `<ul class="ab-why" role="list">
-${strengths.map(([title, body]) => `<li>
-${aboutIcon(title, strengthIcons)}
-<h3>${esc(title)}</h3>
-<p>${esc(body || aboutPick(title, strengthText))}</p>
-</li>`).join('')}
-</ul>`;
-
-  const industriesBody = `<ul class="ab-industries" role="list">
-${industries.map(([title, body]) => `<li>
-${aboutIcon(title, industryIcons)}
-<div>
-<h3>${esc(title)}</h3>
-<p>${esc(body || aboutPick(title, industryText))}</p>
-</div>
-</li>`).join('')}
-</ul>`;
+  const aboutTitle = copy('about.aboutTitle').trim() || 'About us';
+  const storyTitle = copy('about.storyTitle').trim() || 'Our Story';
+  const visionTitle = copy('about.visionTitle').trim() || 'Our Vision';
+  const missionTitle = copy('about.missionTitle').trim() || 'Our Mission';
+  const missionIntro = copy('about.missionIntro').trim() || 'The commitments that guide how we work with every client.';
+  const whyTitle = copy('about.sectionTitle').trim() || 'Why Choose Us?';
+  const whyIntro = copy('about.sectionIntro').trim() || 'What brands can count on when they work with us.';
+  const industriesTitle = copy('about.industriesTitle').trim() || 'Industries We Serve';
+  const industriesIntro = copy('about.industriesIntro').trim() || 'Our ingredients are the foundation for formulations across beauty and personal care.';
 
   return `<div class="wrap ab-page">
 
-<section class="ab-hero">
-<div class="ab-hero-copy">
-${heading('about', copy, overview)}
-</div>
-</section>
+  <!-- HERO + QUICK HIGHLIGHTS -->
+  <section class="ab-hero">
+    ${hexBackdrop}
+    <div class="ab-hero-copy">
+      ${heading('about', copy, overview)}
+    </div>
 
-${about || aboutDetails || story
-    ? aboutSection('ab-about-title', copy('about.aboutTitle').trim() || 'About us',
-        'Nirvikalpa Pharmachem Pvt. Ltd.', aboutBody)
-    : ''}
+    <ul class="ab-hero-pills" role="list">
+      ${heroHighlights.map(({ icon, value, label }) => `<li>
+        ${aboutSvg(icon)}
+        <div>
+          <strong>${esc(value)}</strong>
+          <span>${esc(label)}</span>
+        </div>
+      </li>`).join('')}
+    </ul>
+  </section>
 
-${aboutSection('ab-vision-title', copy('about.visionTitle').trim() || 'Our vision',
-    'Where we are headed.', visionBody, ' ab-dark')}
+  <!-- BENTO ROW 1: ABOUT & OUR STORY + OUR VISION -->
+  ${(about || aboutDetails || story || vision) ? `<section class="ab-bento-top" aria-labelledby="ab-about-title">
+    ${(about || aboutDetails || story) ? `<article class="ab-card ab-card-story">
+      <div class="ab-card-kicker">Nirvikalpa Pharmachem Pvt. Ltd.</div>
+      <h2 id="ab-about-title">${esc(aboutTitle)}</h2>
+      ${about ? `<p class="ab-lead">${about}</p>` : ''}
+      ${aboutDetails ? `<p class="ab-body-text">${aboutDetails}</p>` : ''}
+      ${story ? `<div class="ab-story">
+        <h3>${esc(storyTitle)}</h3>
+        <p>${esc(story)}</p>
+      </div>` : ''}
+    </article>` : ''}
 
-${aboutSection('ab-mission-title', copy('about.missionTitle').trim() || 'Our mission',
-    copy('about.missionIntro').trim() || 'The commitments that guide how we work with every client.',
-    missionBody)}
+    <aside class="ab-card ab-card-vision" aria-labelledby="ab-vision-title">
+      ${hexBackdrop}
+      <div class="ab-vision-badge">
+        ${aboutSvg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>')}
+      </div>
+      <h2 id="ab-vision-title">${esc(visionTitle)}</h2>
+      <p class="ab-vision-text">${esc(vision)}</p>
+    </aside>
+  </section>` : ''}
 
-${strengths.length
-    ? aboutSection('ab-why-title', copy('about.sectionTitle').trim() || 'Why choose us',
-        copy('about.sectionIntro').trim() || 'What brands can count on when they work with us.',
-        strengthsBody, ' ab-dark')
-    : ''}
+  <!-- SECTION 2: OUR MISSION (4-COLUMN PILLARS) -->
+  <section class="ab-section" aria-labelledby="ab-mission-title">
+    <header class="ab-section-head">
+      <h2 id="ab-mission-title">${esc(missionTitle)}</h2>
+      <p>${esc(missionIntro)}</p>
+    </header>
 
-${aboutSection('ab-industries-title', copy('about.industriesTitle').trim() || 'Industries we serve',
-    copy('about.industriesIntro').trim() || 'Our ingredients are the foundation for formulations across beauty and personal care.',
-    industriesBody)}
+    <ol class="ab-mission-grid" role="list">
+      ${mission.map((item, i) => `<li>
+        <div class="ab-mission-top">
+          ${aboutSvg(missionIcons[i % missionIcons.length])}
+          <span class="ab-num" aria-hidden="true">${number(i)}</span>
+        </div>
+        <p>${esc(item)}</p>
+      </li>`).join('')}
+    </ol>
+  </section>
 
-<section class="ab-cta">
-<div>
-<h2>Looking for the right ingredient?</h2>
-<p>Tell us about your formulation and our team will get back to you.</p>
-</div>
-${button('Send an enquiry', enquiryPath, 'light')}
-</section>
+  <!-- SECTION 3: WHY CHOOSE US? (2x2 BENTO GRID) -->
+  ${strengths.length ? `<section class="ab-section" aria-labelledby="ab-why-title">
+    <header class="ab-section-head">
+      <h2 id="ab-why-title">${esc(whyTitle)}</h2>
+      <p>${esc(whyIntro)}</p>
+    </header>
+
+    <ul class="ab-why-grid" role="list">
+      ${strengths.map(([title, body]) => `<li>
+        ${aboutIcon(title, strengthIcons)}
+        <div class="ab-why-copy">
+          <h3>${esc(title)}</h3>
+          <p>${esc(body || aboutPick(title, strengthText))}</p>
+        </div>
+      </li>`).join('')}
+    </ul>
+  </section>` : ''}
+
+  <!-- SECTION 4: INDUSTRIES WE SERVE (3-COLUMN SHOWCASE) -->
+  <section class="ab-section" aria-labelledby="ab-industries-title">
+    <header class="ab-section-head">
+      <h2 id="ab-industries-title">${esc(industriesTitle)}</h2>
+      <p>${esc(industriesIntro)}</p>
+    </header>
+
+    <ul class="ab-industries-grid" role="list">
+      ${industries.map(([title, body]) => `<li>
+        ${aboutIcon(title, industryIcons)}
+        <div class="ab-ind-copy">
+          <h3>${esc(title)}</h3>
+          <p>${esc(body || aboutPick(title, industryText))}</p>
+        </div>
+      </li>`).join('')}
+    </ul>
+  </section>
+
+  <!-- BOTTOM CTA BANNER -->
+  <section class="ab-cta">
+    ${hexBackdrop}
+    <div class="ab-cta-copy">
+      <h2>Looking for the right ingredient?</h2>
+      <p>Tell us about your formulation and our team will get back to you.</p>
+    </div>
+    <div class="ab-cta-actions">
+      ${button('Send an enquiry', enquiryPath, 'light')}
+    </div>
+  </section>
 
 </div>`;
 }
-

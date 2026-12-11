@@ -34,8 +34,8 @@ function driveLinks(value) {
   try {
     const url = new URL(value.trim());
     if (url.origin !== 'https://drive.google.com' || url.username || url.password) return null;
-    const id = /^\/file\/d\/([\w-]{10,128})(?:\/view)?\/?$/.exec(url.pathname)?.[1]
-      ?? (url.pathname === '/open' ? url.searchParams.get('id') : null);
+    const id = /^\/file\/d\/([\w-]{10,128})(?:\/(?:view|preview))?\/?$/.exec(url.pathname)?.[1]
+      ?? (['/open', '/uc', '/thumbnail'].includes(url.pathname) ? url.searchParams.get('id') : null);
     if (!id || !/^[\w-]{10,128}$/.test(id)) return null;
     const key = url.searchParams.get('resourcekey');
     if (key !== null && !/^[\w-]{1,128}$/.test(key)) return null;
@@ -49,6 +49,17 @@ function driveLinks(value) {
     }
     return { image: image.href, viewer: viewer.href };
   } catch { return null; }
+}
+
+function imageLink(value) {
+  const drive = driveLinks(value);
+  if (drive) return drive.image;
+  if (typeof value !== 'string' || value.length > 1024) return '';
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== 'https:' || url.username || url.password) return '';
+    return url.href;
+  } catch { return ''; }
 }
 
 function publicData(data) {
@@ -68,9 +79,9 @@ function publicData(data) {
     seen.add(row.id);
     const product = { id: row.id, name, category: limited(row, 'category', 80), featured: row.featured === true };
     for (const key of ['formula', 'function', 'advantages', 'applications']) product[key] = limited(row, key, 500);
-    const image = driveLinks(row.imageUrl);
+    const image = imageLink(row.imageUrl);
     const coa = driveLinks(row.coaUrl);
-    if (image) product.imageUrl = image.image;
+    if (image) product.imageUrl = image;
     if (coa) product.coaUrl = coa.viewer;
     if (row.specsApproved === true) {
       for (const key of ['cas', 'meltingPoint', 'assayLabel', 'assay']) product[key] = limited(row, key, 100);

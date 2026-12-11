@@ -77,7 +77,7 @@ ${button(label, enquiryPath)}
 
 const driveImage = p =>
   typeof p.imageUrl === 'string' &&
-  p.imageUrl.startsWith('https://drive.google.com/thumbnail?')
+  p.imageUrl.startsWith('https://')
     ? p.imageUrl
     : '';
 
